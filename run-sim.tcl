@@ -29,7 +29,7 @@ proc arg_parser { args } {
                         -s -
                         -simulator {
                                 set simulator [lshift args]
-                                if { $simulator ne "xsim" && $simulator ne "verilator"} {
+                                if { $simulator ne "vivado" && $simulator ne "verilator" && $simulator ne "iverilog"} {
                                         puts " ERROR - option $simulator is not a valid option."
                                         incr help
                                         incr error
@@ -38,7 +38,7 @@ proc arg_parser { args } {
                         -w -
                         -waveviewer {
                                 set waverviewer [lshift args]
-                                if { $waverviewer ne "xsim" && $waverviewer ne "surfer" && $waverviewer ne "surver" && $waverviewer ne "gtkwave" && $waverviewer ne "manual"} {
+                                if { $waverviewer ne "vivado" && $waverviewer ne "surfer" && $waverviewer ne "surver" && $waverviewer ne "gtkwave" && $waverviewer ne "manual"} {
                                         puts " ERROR - option $waveviewer is not a valid option."
                                         incr help
                                         incr error
@@ -98,7 +98,7 @@ cd $outputDir
 file delete -force -- {*}[glob -nocomplain *]
 puts "Current working directory: [pwd]"
 
-if {[string match "xsim" $simulator]} {
+if {[string match "vivado" $simulator]} {
         puts "\n###Compiling design and simulation sources###"
         set files [glob -nocomplain ../../src/design/*.sv]
         set len [llength $files]
@@ -126,7 +126,7 @@ if {[string match "xsim" $simulator]} {
 
         puts "\n###Starting simulation###"
 
-        if {[string match "xsim" $waverviewer]} {
+        if {[string match "vivado" $waverviewer]} {
                 puts "###Opening wave viewer###" 
                 exec xsim -runall tb_snapshot -gui >@stdout
                 return -code ok {}
@@ -151,6 +151,24 @@ if {[string match "xsim" $simulator]} {
         if {$len > 0} {
                 puts "\n###Starting simulation###"
                 exec sh -c "./obj_dir/Vtop" >@stdout
+        } else {
+                puts "ERROR encountered during Verilator compile step"
+                return
+        }
+} elseif {[string match "iverilog" $simulator]} {
+        set iverilog_input ""
+        set iverilog_input [concat $iverilog_input [glob -nocomplain ../../src/sim/*.sv]]
+        set iverilog_input [concat $iverilog_input [glob -nocomplain ../../src/sim/*.v]] 
+        
+        if { [catch {exec sh -c "iverilog -g2012 -Y.sv -Y.v -y../../src/sim -y../../src/design -s $tb_top -o top.out $iverilog_input" 2> iverilog.log} result] } {
+                puts "$::errorInfo"
+        }
+        puts [read [open iverilog.log r]] 
+        set files [glob -nocomplain ./top.out]
+        set len [llength $files]
+        if {$len > 0} {
+                puts "\n###Starting simulation###"
+                exec sh -c "./top.out" >@stdout
         } else {
                 puts "ERROR encountered during Verilator compile step"
                 return

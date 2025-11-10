@@ -27,7 +27,7 @@ logic [3:0] counter_next;
 always_comb begin : threadProc_comb     // dut.h:26:5
     threadProc_func;
 end
-function void threadProc_func;
+function automatic void threadProc_func;
     counter_next = counter + 1'd1;
 endfunction
 
