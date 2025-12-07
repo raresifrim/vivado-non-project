@@ -160,7 +160,7 @@ if {[string match "vivado" $simulator]} {
         set iverilog_input [concat $iverilog_input [glob -nocomplain ../../src/sim/*.sv]]
         set iverilog_input [concat $iverilog_input [glob -nocomplain ../../src/sim/*.v]] 
         
-        if { [catch {exec sh -c "iverilog -g2012 -Y.sv -Y.v -y../../src/sim -y../../src/design -s $tb_top -o top.out $iverilog_input" 2> iverilog.log} result] } {
+        if { [catch {exec sh -c "iverilog -g2012 -I../../src/design -Y.sv -Y.v -y../../src/sim -y../../src/design -s $tb_top -o top.out $iverilog_input" 2> iverilog.log} result] } {
                 puts "$::errorInfo"
         }
         puts [read [open iverilog.log r]] 

@@ -8,6 +8,9 @@ with_openfpga = false
 sim: $(wildcard src/design/*.v) $(wildcard src/design/*.sv) $(wildcard src/sim/*.v) $(wildcard src/sim/*.sv)
 	./run-sim.tcl -s $(simulator) -w $(wave_viewer) -m $(top_module)
 
+synth: $(wildcard src/design/*.v) $(wildcard src/design/*.sv) $(wildcard src/constr/*.xdc)
+	./run-synth.tcl $(top_module) $(fpga_part)
+
 impl: $(wildcard src/design/*.v) $(wildcard src/design/*.sv) $(wildcard src/constr/*.xdc)
 	./run-impl.tcl $(top_module) $(fpga_part)
 
