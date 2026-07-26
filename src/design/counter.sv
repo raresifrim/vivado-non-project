@@ -9,7 +9,7 @@
 //
 // Module: Dut ()
 //
-module counter // "tb.dut_inst"
+module counter  // "tb.dut_inst"
 (
     input logic clk,
     input logic rstn,
@@ -17,38 +17,35 @@ module counter // "tb.dut_inst"
     output logic even
 );
 
-//------------------------------------------------------------------------------
-// Clocked THREAD: threadProc (dut.h:26:5)
+  //------------------------------------------------------------------------------
+  // Clocked THREAD: threadProc (dut.h:26:5)
 
-// Thread-local variables
-logic [3:0] counter_next;
+  // Thread-local variables
+  logic [3:0] counter_next;
 
-// Next-state combinational logic
-always_comb begin : threadProc_comb     // dut.h:26:5
+  // Next-state combinational logic
+  always_comb begin : threadProc_comb  // dut.h:26:5
     threadProc_func;
-end
-function automatic void threadProc_func;
+  end
+  function automatic void threadProc_func;
     counter_next = counter + 1'd1;
-endfunction
+  endfunction
 
-// Synchronous register update
-always_ff @(posedge clk or negedge rstn)
-begin : threadProc_ff
-    if ( ~rstn ) begin
-        counter <= '0;
+  // Synchronous register update
+  always_ff @(posedge clk or negedge rstn) begin : threadProc_ff
+    if (~rstn) begin
+      counter <= '0;
+    end else begin
+      counter <= counter_next;
     end
-    else begin
-        counter <= counter_next;
-    end
-end
+  end
 
-//------------------------------------------------------------------------------
-// Method process: methodProc (dut.h:35:5)
+  //------------------------------------------------------------------------------
+  // Method process: methodProc (dut.h:35:5)
 
-always_comb
-begin : methodProc     // dut.h:35:5
+  always_comb begin : methodProc  // dut.h:35:5
     even = |(counter % 2'd2);
-end
+  end
 
 endmodule
 
