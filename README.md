@@ -9,6 +9,22 @@ Has scripts in place for running synth, impl and bitstream generation of design 
 
 Can program FPGA bitstream using either Vivado or OpenFPGALoader.
 
+## Source layout
+
+| Folder | Used by | Contents |
+| --- | --- | --- |
+| `src/design` | simulation, synthesis, implementation | design `.sv`/`.v` files, headers (`.svh`/`.vh`), memory init files |
+| `src/sim` | simulation (memory files also synthesis/implementation) | testbenches, testbench packages and headers, memory init files |
+| `src/constr` | synthesis, implementation | `.xdc` constraints |
+
+All three folders are searched recursively, so any sub-folder structure works:
+
+- every `.sv`/`.v` file is compiled, with packages ordered before the files that use them;
+- headers are never compiled on their own, every sub-folder is on the include path so `` `include "x.svh" `` finds the header wherever it lives;
+- memory init files (`.mem`, `.hex`, `.dat`, `.data`, `.bin`, `.coe`, `.mif`, `.init`) from both `src/design` and `src/sim` are copied into the build folder, so `$readmemh("rom.mem", mem)` works with just the file name. Paths relative to the build folder (e.g. `"../../src/sim/rom.mem"`) work as well. If the same file name exists twice, the one under `src/design` wins. A memory file synthesis can't find is an error, instead of silently giving an empty memory.
+
+Each step writes its logs (`compile.log`, `simulate.log`, `vivado.log`, ...) into its build folder, and `make` fails if compilation, elaboration, synthesis or implementation fails, or if the testbench calls `$fatal`.
+
 ## Simulation
 
 The included scripts will automatically place all outputs of the simulation such as execution files and the dumped vcd into the `./build/sim` folder.

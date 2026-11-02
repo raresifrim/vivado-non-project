@@ -23,6 +23,7 @@ endif
 
 clean:
 	rm -rf build/sim
+	rm -rf build/synth
 	rm -rf build/impl
 	rm -rf .Xil
 	rm -rf *.log

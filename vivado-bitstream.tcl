@@ -37,27 +37,17 @@ proc reportCriticalPaths { fileName } {
   return 0
 }; # End PROC
 
-set files [glob -nocomplain ../../src/design/*.sv]
-set len [llength $files]
-if {$len > 0} {
-	read_verilog [ glob -nocomplain ../../src/design/*.sv ]
-}
-set files [glob -nocomplain ../../src/design/*.v]
-set len [llength $files]
-if {$len > 0} {
-	read_verilog [ glob -nocomplain ../../src/design/*.v ]
-}
-set files [glob -nocomplain ../../src/constr/*.xdc]
-set len [llength $files]
-if {$len > 0} {
-	read_xdc [ glob -nocomplain ../../src/constr/*.xdc ]
-}
+source [file join [file dirname [info script]] sources.tcl]
+
+# Every .sv/.v file under src/design (any depth), all .xdc files under
+# src/constr, and memory init files from src/design and src/sim
+set include_dirs [read_design_sources]
 
 #
 # STEP#1: run synthesis, write design checkpoint, report timing,
 # and utilization estimates
 #
-synth_design -top [lindex $argv 0] -part [lindex $argv 1]
+synth_design -top [lindex $argv 0] -part [lindex $argv 1] -include_dirs $include_dirs
 write_checkpoint -force post_synth.dcp
 report_timing_summary -file post_synth_timing_summary.rpt
 report_utilization -file post_synth_util.rpt
